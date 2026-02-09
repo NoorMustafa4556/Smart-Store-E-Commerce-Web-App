@@ -1,0 +1,142 @@
+{% extends 'main.html' %}
+{% load static %}
+
+{% block content %}
+
+<!-- User Welcome & Orders Section -->
+{% if request.user.is_authenticated %}
+<div class="box-element"
+    style="margin: 2rem 0; border: 1px solid var(--glass-border); background: rgba(255, 255, 255, 0.02);">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 1rem;">
+        <h3 style="display:flex; align-items:center; gap:10px;">
+            <i class='bx bxs-user-circle' style="color: var(--accent-color);"></i>
+            Hello, {{ request.user.first_name|default:request.user.username }}
+        </h3>
+        <a href="{% url 'customer_orders' %}" class="btn btn-primary"
+            style="padding: 0.5rem 1.2rem; font-size: 0.9rem; display:flex; align-items:center; gap:5px;">
+            <i class='bx bx-history'></i> View Order History
+        </a>
+    </div>
+
+    {% if pending_orders %}
+    <div style="border: 1px solid #ffc107; background: rgba(255, 193, 7, 0.1); padding: 1.5rem; border-radius: 10px;">
+        <h4 style="color: #ffc107; display: flex; align-items: center; gap: 10px; margin-top:0; margin-bottom:1rem;">
+            <i class='bx bx-time-five'></i> Pending Orders ({{ pending_orders.count }})
+        </h4>
+        <table style="width: 100%; border-collapse: collapse;">
+            <thead>
+                <tr style="border-bottom: 1px solid rgba(255, 193, 7, 0.3);">
+                    <th style="padding: 10px; text-align: left; color: #ffd54f;">Order ID</th>
+                    <th style="padding: 10px; text-align: left; color: #ffd54f;">Date</th>
+                    <th style="padding: 10px; text-align: left; color: #ffd54f;">Total</th>
+                    <th style="padding: 10px; text-align: left; color: #ffd54f;">Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in pending_orders %}
+                <tr style="border-bottom: 1px solid rgba(255, 193, 7, 0.2);">
+                    <td style="padding: 10px;">#{{ order.id }}</td>
+                    <td style="padding: 10px;">{{ order.date_ordered|date:"M d, Y" }}</td>
+                    <td style="padding: 10px;">Rs. {{ order.get_cart_total|floatformat:0 }}</td>
+                    <td style="padding: 10px;"><span class="badge badge-warning"
+                            style="background:rgba(255, 193, 7, 0.2); color:#ffc107; border:1px solid #ffc107;">Pending</span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p style="color: var(--text-secondary); margin:0;">You have no pending orders. <a href="#shop"
+            style="color:var(--accent-color);">Start Shopping!</a></p>
+    {% endif %}
+</div>
+{% endif %}
+
+<!-- Hero Section -->
+<div
+    style="text-align: center; margin: 4rem 0 2rem; padding: 4rem 2rem; background: linear-gradient(135deg, rgba(255,255,255,0.05), rgba(255,255,255,0.01)); border-radius: 20px; border: 1px solid var(--glass-border); position: relative; overflow: hidden;">
+    <div
+        style="position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: radial-gradient(circle, rgba(187,134,252,0.1) 0%, transparent 70%); animation: gradientBG 10s infinite linear;">
+    </div>
+    <h1 style="font-size: 4rem; margin-bottom: 1rem; position: relative; z-index: 1;">Welcome to <span
+            class="hero-text-gradient" style="font-weight: 800;">Smart Store</span></h1>
+    <p
+        style="color: var(--text-secondary); max-width: 700px; margin: 0 auto; font-size: 1.2rem; position: relative; z-index: 1;">
+        Premium quality hoodies for men and women. Comfort meets fashion.</p>
+
+    <!-- Category Buttons -->
+    <div
+        style="margin-top: 2rem; display: flex; gap: 1rem; justify-content: center; position: relative; z-index: 1; flex-wrap: wrap;">
+        {% for category in categories %}
+        <a href="{% url 'category_products' category.slug %}" class="btn-primary"
+            style="text-decoration: none; border-radius: 50px; padding: 0.8rem 2rem; background: linear-gradient(45deg, #00d4ff, #0056b3);">
+            {{ category.name }}
+        </a>
+        {% endfor %}
+        <a href="{% url 'home' %}" class="btn-primary"
+            style="text-decoration: none; border-radius: 50px; padding: 0.8rem 2rem; background: linear-gradient(45deg, #6c757d, #495057);">See
+            All Products</a>
+    </div>
+</div>
+
+<!-- About Section -->
+<div
+    style="margin-bottom: 4rem; padding: 2rem; background: rgba(255,255,255,0.02); border-radius: 15px; border: 1px solid var(--glass-border);">
+    <h2 style="text-align: center; margin-bottom: 1.5rem; color: var(--accent-color);">About Smart Store</h2>
+    <div style="max-width: 900px; margin: 0 auto; color: var(--text-secondary); line-height: 1.8; text-align: center;">
+        <p style="margin-bottom: 1rem;">
+            Smart Store is a modern ecommerce brand offering stylish and premium-quality hoodies for both men and women.
+            Our collection is designed to provide the perfect blend of comfort, durability, and fashion, so you can
+            enjoy cozy wear for everyday use, casual outings, and winter vibes.
+        </p>
+        <p>
+            We focus on quality fabrics, trendy designs, and affordable prices to make your shopping experience better
+            and more reliable. Whether you love classic styles or modern looks, Smart Store has the perfect hoodie for
+            you — comfortable, fashionable, and made to last.
+        </p>
+    </div>
+</div>
+
+<!-- Search/Filter -->
+<div id="shop" style="display: flex; gap: 1rem; margin-bottom: 3rem;">
+    <form method="GET" action="{% url 'home' %}" style="flex: 1; display: flex; gap: 1rem;">
+        <input type="text" name="search" class="form-control" placeholder="Search exclusively..."
+            value="{{ search_query }}" style="margin-bottom: 0; background: rgba(0,0,0,0.5);">
+        <button type="submit" class="btn btn-primary" style="width: auto; padding: 0 2.5rem; border-radius: 8px;"><i
+                class='bx bx-search'></i></button>
+    </form>
+</div>
+
+<!-- Product Grid -->
+<div class="product-grid">
+    {% for product in products %}
+    <div class="card">
+        {% if product.image %}
+        <img class="card-img-top" src="{{ product.image.url }}" alt="{{ product.name }}">
+        {% else %}
+        <img class="card-img-top" src="https://via.placeholder.com/300x300.png?text=No+Image" alt="{{ product.name }}">
+        {% endif %}
+
+        <div class="card-body">
+            <h5 class="card-title">{{ product.name }}</h5>
+            <p class="price">Rs. {{ product.price|floatformat:0 }}</p>
+            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                <button data-product="{{product.id}}" data-action="add" class="btn-primary update-cart"
+                    style="flex:1; font-size: 0.8rem;">Add to Cart</button>
+                <button data-product="{{product.id}}" data-action="add" class="btn-primary buy-now-btn"
+                    style="flex:1; background: linear-gradient(45deg, #00d4ff, #007bb5); font-size: 0.8rem;">Buy
+                    Now</button>
+                <a href="{% url 'product_detail' product.id %}" class="btn-outline"
+                    style="flex:0 0 auto; padding: 0.8rem 1rem;"><i class='bx bx-show'></i></a>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div style="grid-column: 1/-1; text-align: center; color: var(--text-secondary);">
+        <h3>No products found.</h3>
+    </div>
+    {% endfor %}
+</div>
+
+{% endblock content %}

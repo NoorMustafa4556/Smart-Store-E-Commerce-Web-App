@@ -1,0 +1,76 @@
+{% extends 'main.html' %}
+{% load static %}
+
+{% block content %}
+<div class="box-element">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+        <a class="btn-outline" href="{% url 'home' %}" style="width:auto; text-decoration:none;">&#x2190; Continue
+            Shopping</a>
+        <br>
+    </div>
+    <br>
+    <table class="cart-table">
+        <tr>
+            <th>
+                <h5>Items: <strong>{{order.get_cart_items}}</strong></h5>
+            </th>
+            <th>
+                <h5>Total: <strong>Rs. {{order.get_cart_total|floatformat:0}}</strong></h5>
+            </th>
+            <th>
+                <a style="float:right; margin:5px; text-decoration:none;" class="btn-primary"
+                    href="{% url 'checkout' %}">Checkout</a>
+            </th>
+        </tr>
+    </table>
+
+</div>
+
+<br>
+
+<div class="box-element">
+    <div class="cart-row">
+        <table class="cart-table">
+            <thead>
+                <tr>
+                    <th>Image</th>
+                    <th>Item</th>
+                    <th>Price</th>
+                    <th>Quantity</th>
+                    <th>Remove</th>
+                    <th>Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in items %}
+                <tr>
+                    <td>
+                        {% if item.product.image %}
+                        <img style="height: 50px;" src="{{ item.product.image.url }}">
+                        {% else %}
+                        <img style="height: 50px;" src="https://via.placeholder.com/50">
+                        {% endif %}
+                    </td>
+                    <td>{{item.product.name}}</td>
+                    <td>Rs. {{item.product.price|floatformat:0}}</td>
+                    <td>
+                        <div class="cart-quantity">
+                            <i data-product="{{item.product.id}}" data-action="remove"
+                                class="chg-quantity bx bx-minus update-cart"></i>
+                            <span class="quantity">{{item.quantity}}</span>
+                            <i data-product="{{item.product.id}}" data-action="add"
+                                class="chg-quantity bx bx-plus update-cart"></i>
+                        </div>
+                    </td>
+                    <td>
+                        <i data-product="{{item.product.id}}" data-action="delete" class="bx bxs-trash update-cart"
+                            style="font-size: 1.5rem; color: #cf6679; cursor: pointer;"></i>
+                    </td>
+                    <td>Rs. {{item.get_total|floatformat:0}}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock content %}

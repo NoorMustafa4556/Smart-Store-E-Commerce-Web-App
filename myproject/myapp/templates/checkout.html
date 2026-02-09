@@ -1,0 +1,158 @@
+{% extends 'main.html' %}
+{% load static %}
+
+{% block content %}
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+
+    <div class="box-element" id="form-wrapper">
+        <form id="form">
+            <div id="user-info">
+                <h3 style="margin-bottom:1rem;">Shipping Information</h3>
+                <p style="color:var(--text-secondary); font-size:0.9rem; margin-bottom:1rem;">Cash on Delivery (COD)</p>
+            </div>
+
+            <div id="shipping-info">
+                <hr style="border-color:var(--glass-border); margin: 10px 0;">
+                <div class="form-field">
+                    <input class="form-control" type="text" name="address" placeholder="Address.." required>
+                </div>
+                <div class="form-field">
+                    <input class="form-control" type="text" name="city" placeholder="City.." required>
+                </div>
+                <div class="form-field">
+                    <input class="form-control" type="text" name="state" placeholder="State.." required>
+                </div>
+                <div class="form-field">
+                    <input class="form-control" type="text" name="zipcode" placeholder="Zip code.." required>
+                </div>
+            </div>
+
+            <hr style="border-color:var(--glass-border); margin: 10px 0;">
+            <input id="form-button" class="btn-primary" type="submit" value="Complete Order" style="display:none;">
+        </form>
+    </div>
+
+    <div class="box-element">
+        <a class="btn-outline" href="{% url 'cart' %}"
+            style="text-decoration:none; display:inline-block; margin-bottom:1rem;">&#x2190; Back to Cart</a>
+        <hr style="border-color:var(--glass-border);">
+        <h3>Order Summary</h3>
+        <hr style="border-color:var(--glass-border);">
+        {% for item in items %}
+        <div
+            style="display: flex; justify-content: space-between; align-items:center; margin-bottom:1rem; padding-bottom:1rem; border-bottom:1px solid var(--glass-border);">
+            <div style="display:flex; align-items:center; gap:10px;">
+                <input type="checkbox" class="item-checkbox" data-id="{{item.product.id}}"
+                    data-total="{{item.get_total}}" checked
+                    style="transform: scale(1.5); cursor: pointer; accent-color: var(--accent-color);">
+                {% if item.product.image %}
+                <img style="height: 50px;" src="{{ item.product.image.url }}">
+                {% endif %}
+                <div>
+                    <h5 style="margin:0;">{{item.product.name}}</h5>
+                    <p style="font-size:0.9rem; color:var(--text-secondary);">x{{item.quantity}}</p>
+                </div>
+            </div>
+            <p>Rs. {{item.get_total|floatformat:0}}</p>
+        </div>
+        {% endfor %}
+        <h5 style="text-align:right;">Items: {{order.get_cart_items}}</h5>
+        <h5 style="text-align:right;">Total: <span id="display-total">Rs. {{order.get_cart_total|floatformat:0}}</span>
+        </h5>
+
+        <br>
+        <button id="submit-btn" class="btn-primary" style="width:100%; display:block;">Complete Order
+            (Selected)</button>
+    </div>
+</div>
+
+<script type="text/javascript">
+    // update total based on checkboxes
+    var checkboxes = document.getElementsByClassName('item-checkbox');
+    var displayTotal = document.getElementById('display-total');
+
+    function updateTotal() {
+        var total = 0;
+        for (var i = 0; i < checkboxes.length; i++) {
+            if (checkboxes[i].checked) {
+                total += parseFloat(checkboxes[i].dataset.total);
+            }
+        }
+        displayTotal.innerText = 'Rs. ' + total.toFixed(0);
+    }
+
+    for (var i = 0; i < checkboxes.length; i++) {
+        checkboxes[i].addEventListener('change', updateTotal);
+    }
+
+    // Form submit logic
+    document.getElementById('submit-btn').addEventListener('click', function () {
+        document.getElementById('form').dispatchEvent(new Event('submit'));
+    })
+
+    var form = document.getElementById('form')
+
+    form.addEventListener('submit', function (e) {
+        e.preventDefault()
+        console.log('Form Submitted...')
+        document.getElementById('form-button').classList.add("hidden");
+
+        var selectedIds = [];
+        for (var i = 0; i < checkboxes.length; i++) {
+            if (checkboxes[i].checked) {
+                selectedIds.push(checkboxes[i].dataset.id);
+            }
+        }
+
+        if (selectedIds.length === 0) {
+            alert('Please select at least one item!');
+            document.getElementById('form-button').classList.remove("hidden");
+            return;
+        }
+
+        var userFormData = {
+            'name': null,
+            'email': null,
+            'total': displayTotal.innerText.replace('Rs. ', ''),
+            'selected_product_ids': selectedIds
+        }
+
+        var shippingInfo = {
+            'address': form.address.value,
+            'city': form.city.value,
+            'state': form.state.value,
+            'zipcode': form.zipcode.value,
+        }
+
+        // Simple validation
+        if (!form.address.value || !form.city.value || !form.state.value || !form.zipcode.value) {
+            alert('Please fill out shipping information!');
+            document.getElementById('form-button').classList.remove("hidden");
+            return;
+        }
+
+        submitFormData(userFormData, shippingInfo)
+    })
+
+    function submitFormData(userFormData, shippingInfo) {
+        console.log('Payment button clicked')
+
+        var url = "/process_order/"
+        fetch(url, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': csrftoken,
+            },
+            body: JSON.stringify({ 'form': userFormData, 'shipping': shippingInfo, 'selected_product_ids': userFormData.selected_product_ids }),
+
+        })
+            .then((response) => response.json())
+            .then((data) => {
+                console.log('Success:', data);
+                alert('Order placed for selected items!');
+                window.location.href = "{% url 'home' %}"
+            })
+    }
+</script>
+{% endblock content %}

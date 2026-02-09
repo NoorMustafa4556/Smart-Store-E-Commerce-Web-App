@@ -1,0 +1,39 @@
+{% extends 'main.html' %}
+{% load static %}
+
+{% block content %}
+
+
+<div class="card" style="margin-top:2rem;">
+    <div style="display: flex; flex-wrap: wrap;">
+        <div style="flex: 1; min-width: 300px;">
+            {% if product.image %}
+            <img style="width: 100%; height: 500px; object-fit: cover;" src="{{ product.image.url }}">
+            {% else %}
+            <img style="width: 100%; height: 500px; object-fit: cover;" src="https://via.placeholder.com/500">
+            {% endif %}
+        </div>
+        <div style="flex: 1; min-width: 300px; padding: 2rem;">
+            <a href="{% url 'home' %}" class="btn-outline"
+                style="display:inline-block; margin-bottom:1rem; text-decoration:none;">Go Back</a>
+
+            <h2 style="font-size:2.5rem; margin-bottom:1rem;">{{product.name}}</h2>
+            <p style="font-size:2.5rem; color:var(--accent-color); font-weight:bold; margin-bottom:2rem;">
+                Rs. {{product.price|floatformat:0}}</p>
+
+            <p style="color:var(--text-secondary); line-height:1.6; margin-bottom:2rem; font-size: 1.1rem;">
+                {{product.description}}
+            </p>
+
+            <div style="display: flex; gap: 1rem; max-width: 500px;">
+                <button data-product="{{product.id}}" data-action="add" class="btn-primary update-cart"
+                    style="flex: 1; padding: 1rem;">Add to Cart</button>
+                <button data-product="{{product.id}}" data-action="add" class="btn-primary buy-now-btn"
+                    style="flex: 1; padding: 1rem; background: linear-gradient(45deg, #00d4ff, #007bb5);">Buy
+                    Now</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock content %}

@@ -1,0 +1,47 @@
+{% extends 'main.html' %}
+
+{% block content %}
+<div style="display:flex; justify-content:center; align-items:center; min-height:80vh;">
+    <div class="card" style="padding:2rem; width:100%; max-width:400px; background:var(--surface-color);">
+        <h2 style="text-align:center; margin-bottom:2rem;">Login</h2>
+
+        <form method="POST" action="">
+            {% csrf_token %}
+            <div class="form-field">
+                <label>Username or Email</label>
+                <input type="text" name="username_or_email" class="form-control" required>
+            </div>
+
+            <div class="form-field">
+                <label>Password</label>
+                <div style="position: relative;">
+                    <input type="password" name="password" id="id_password" class="form-control"
+                        style="padding-right: 40px;" required>
+                    <i class='bx bx-hide' id="togglePassword"
+                        style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); cursor: pointer; color: var(--text-secondary); font-size: 1.2rem;"></i>
+                </div>
+            </div>
+
+            <script>
+                const togglePassword = document.querySelector('#togglePassword');
+                const password = document.querySelector('#id_password');
+
+                togglePassword.addEventListener('click', function (e) {
+                    // toggle the type attribute
+                    const type = password.getAttribute('type') === 'password' ? 'text' : 'password';
+                    password.setAttribute('type', type);
+                    // toggle the eye slash icon
+                    this.classList.toggle('bx-show');
+                    this.classList.toggle('bx-hide');
+                });
+            </script>
+
+            <button type="submit" class="btn-primary" style="margin-top:1rem;">Login</button>
+        </form>
+
+        <p style="margin-top:1rem; text-align:center; color:var(--text-secondary);">
+            Don't have an account? <a href="{% url 'signup' %}" style="color:var(--primary-color);">Sign Up</a>
+        </p>
+    </div>
+</div>
+{% endblock content %}
